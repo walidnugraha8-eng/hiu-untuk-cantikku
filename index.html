@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Buat Cantikku 🦈💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        body {
+            min-height: 100dvh;
+            background: linear-gradient(170deg, #e0f7fa 0%, #fce4ec 55%, #ffd6e0 100%);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 16px 24px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        canvas#bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .card-top {
+            z-index: 2;
+            width: 100%;
+            max-width: 410px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 2px solid #ffb3c1;
+            border-radius: 24px;
+            padding: 16px 18px 14px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(255, 77, 109, 0.14);
+            margin-top: 4px;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 6px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #ff4d6d;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 99px;
+            letter-spacing: 0.3px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .music-pill {
+            background: #fff0f5;
+            color: #c9184a;
+            border: 1.5px solid #ff8fa3;
+            border-radius: 99px;
+            padding: 3px 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+        
+        .music-pill.playing {
+            background: #ff4d6d;
+            color: #fff;
+            border-color: #ff4d6d;
+        }
+        
+        .counter {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ff4d6d;
+            background: #fff0f5;
+            padding: 3px 9px;
+            border-radius: 99px;
+            border: 1px solid #ffb3c1;
+        }
+        
+        #messageText {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.08rem;
+            color: #c9184a;
+            line-height: 1.48;
+            min-height: 5.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        
+        .fade-out {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+        /* Panggung Animasi Hiu */
+        
+        .stage {
+            z-index: 2;
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            height: 245px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .shark-wrap {
+            position: absolute;
+            width: 165px;
+            height: 145px;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .shark-left-wrap {
+            left: 6px;
+            z-index: 2;
+        }
+        
+        .shark-right-wrap {
+            right: 6px;
+            z-index: 3;
+        }
+        
+        .shark {
+            width: 100%;
+            height: 100%;
+            animation: swimShark 2.8s ease-in-out infinite;
+        }
+        
+        .shark-right-wrap .shark {
+            animation-delay: 1.4s;
+        }
+        /* Transisi Bagian Tubuh Hiu Saat Berpelukan */
+        
+        .fin-hug,
+        .eye-happy,
+        .tail-wag {
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+        }
+        
+        .eye-happy {
+            opacity: 0;
+        }
+        
+        .eye-open {
+            transition: opacity 0.25s ease;
+        }
+        
+        .blush {
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        /* Efek Ketika Berpelukan Aktif */
+        
+        .stage.hugging .shark-left-wrap {
+            transform: translateX(62px) translateY(4px) rotate(11deg) scale(1.07);
+        }
+        
+        .stage.hugging .shark-right-wrap {
+            transform: translateX(-62px) translateY(4px) rotate(-11deg) scale(1.07);
+        }
+        
+        .stage.hugging .shark {
+            animation: cuddleWiggle 0.65s ease-in-out infinite alternate;
+        }
+        
+        .stage.hugging .eye-open {
+            opacity: 0;
+        }
+        
+        .stage.hugging .eye-happy {
+            opacity: 1;
+        }
+        
+        .stage.hugging .blush {
+            transform: scale(1.35);
+            opacity: 0.95;
+        }
+        /* Gerakan Sirip Memeluk */
+        
+        .stage.hugging .shark-left .fin-hug {
+            transform-box: fill-box;
+            transform-origin: 20% 20%;
+            transform: rotate(-42deg) translate(10px, -10px);
+        }
+        
+        .stage.hugging .shark-right .fin-hug {
+            transform-box: fill-box;
+            transform-origin: 80% 20%;
+            transform: rotate(42deg) translate(-10px, -10px);
+        }
+        /* Ekor Bergoyang Senang */
+        
+        .stage.hugging .shark-left .tail-wag {
+            transform-box: fill-box;
+            transform-origin: right center;
+            animation: tailHappyLeft 0.35s ease-in-out infinite alternate;
+        }
+        
+        .stage.hugging .shark-right .tail-wag {
+            transform-box: fill-box;
+            transform-origin: left center;
+            animation: tailHappyRight 0.35s ease-in-out infinite alternate;
+        }
+        /* Hati di Tengah & Gelembung Cinta Pelukan */
+        
+        .center-heart {
+            font-size: 2.4rem;
+            z-index: 4;
+            animation: beat 1.1s infinite;
+            filter: drop-shadow(0 4px 10px rgba(255, 77, 109, 0.35));
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+        
+        .stage.hugging .center-heart {
+            transform: translateY(-64px) scale(1.55);
+        }
+        
+        .hug-bubble {
+            position: absolute;
+            top: 6px;
+            background: #fff;
+            color: #ff4d6d;
+            border: 2px solid #ff8fa3;
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 6px 15px rgba(255, 77, 109, 0.22);
+            opacity: 0;
+            transform: translateY(10px) scale(0.8);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        .stage.hugging .hug-bubble {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        @keyframes swimShark {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-9px) rotate(-2deg);
+            }
+        }
+        
+        @keyframes cuddleWiggle {
+            0% {
+                transform: rotate(-2deg) translateY(0);
+            }
+            100% {
+                transform: rotate(2deg) translateY(-4px);
+            }
+        }
+        
+        @keyframes tailHappyLeft {
+            0% {
+                transform: rotate(-10deg);
+            }
+            100% {
+                transform: rotate(12deg);
+            }
+        }
+        
+        @keyframes tailHappyRight {
+            0% {
+                transform: rotate(10deg);
+            }
+            100% {
+                transform: rotate(-12deg);
+            }
+        }
+        
+        @keyframes beat {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            35% {
+                transform: scale(1.22);
+            }
+            65% {
+                transform: scale(0.96);
+            }
+        }
+        
+        .controls {
+            z-index: 2;
+            width: 100%;
+            max-width: 410px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            align-items: center;
+        }
+        
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .btn-action {
+            flex: 1;
+            border: none;
+            border-radius: 18px;
+            padding: 13px 14px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        
+        .btn-action:active {
+            transform: scale(0.94);
+        }
+        
+        .btn-hug {
+            background: linear-gradient(135deg, #ff4d6d, #ff758f);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(255, 77, 109, 0.35);
+        }
+        
+        .btn-next {
+            background: #fff;
+            color: #c9184a;
+            border: 2px solid #ff8fa3;
+            box-shadow: 0 6px 15px rgba(255, 143, 163, 0.2);
+        }
+        
+        .hint {
+            font-size: 0.8rem;
+            color: #800f2f;
+            opacity: 0.85;
+            font-weight: 600;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="bgMusic" src="lagu.mp3" loop preload="auto"></audio>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="card-top">
+        <div class="card-header">
+            <span class="badge">Buat Cantikku 🦈💕</span>
+            <div class="header-right">
+                <button type="button" class="music-pill" id="musicBtn">🎵 Putar Lagu</button>
+                <span class="counter" id="pageCounter">1 / 12</span>
+            </div>
+        </div>
+        <div id="messageText">Hai cantikku sayang, baca pelan-pelan ya pesan kecil dari aku ini ✨</div>
+    </div>
+
+    <div class="stage" id="sharkStage">
+        <div class="hug-bubble">Puk puk peluk erattt! 🥰💕</div>
+
+        <!-- Hiu Biru Gemoy (Kiri) -->
+        <div class="shark-wrap shark-left-wrap">
+            <svg class="shark shark-left" viewBox="0 0 160 140">
+        <!-- Sirip Atas -->
+        <path d="M62 42 Q68 12 90 36 Z" fill="#64b5f6" stroke="#37474f" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Ekor -->
+        <path class="tail-wag" d="M32 76 L8 52 L16 76 L8 100 Z" fill="#64b5f6" stroke="#37474f" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Badan Hiu -->
+        <path d="M26 76 C26 42, 134 40, 142 78 C134 114, 26 110, 26 76 Z" fill="#64b5f6" stroke="#37474f" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Perut Putih -->
+        <path d="M48 92 C72 108, 124 106, 139 82 C122 86, 80 86, 48 92 Z" fill="#ffffff"/>
+        <!-- Insang -->
+        <path d="M84 68 Q82 75 84 82" fill="none" stroke="#37474f" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M91 68 Q89 75 91 82" fill="none" stroke="#37474f" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Mata Terbuka -->
+        <g class="eye-open">
+          <circle cx="116" cy="66" r="7" fill="#263238"/>
+          <circle cx="118" cy="63.5" r="2.5" fill="#ffffff"/>
+        </g>
+        <!-- Mata Merem Bahagia (^ ^) saat pelukan -->
+        <path class="eye-happy" d="M108 67 Q116 57 124 67" fill="none" stroke="#263238" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Pipi Merona -->
+        <ellipse class="blush" cx="114" cy="77" rx="7.5" ry="4.5" fill="#ff8fa3"/>
+        <!-- Senyum Lucu -->
+        <path d="M124 81 Q130 87 136 81" fill="none" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="127,82 129,86 131,82" fill="#ffffff"/>
+        <!-- Sirip Samping (Tangan Peluk) -->
+        <path class="fin-hug" d="M74 88 L58 112 L94 94 Z" fill="#42a5f5" stroke="#37474f" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+        </div>
+
+        <div class="center-heart">💖</div>
+
+        <!-- Hiu Pink Gemoy (Kanan) -->
+        <div class="shark-wrap shark-right-wrap">
+            <svg class="shark shark-right" viewBox="0 0 160 140">
+        <!-- Sirip Atas -->
+        <path d="M98 42 Q92 12 70 36 Z" fill="#ff8fa3" stroke="#5c4b51" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Ekor -->
+        <path class="tail-wag" d="M128 76 L152 52 L144 76 L152 100 Z" fill="#ff8fa3" stroke="#5c4b51" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Badan Hiu -->
+        <path d="M134 76 C134 42, 26 40, 18 78 C26 114, 134 110, 134 76 Z" fill="#ff8fa3" stroke="#5c4b51" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- Perut Putih -->
+        <path d="M112 92 C88 108, 36 106, 21 82 C38 86, 80 86, 112 92 Z" fill="#fff5f7"/>
+        <!-- Insang -->
+        <path d="M76 68 Q78 75 76 82" fill="none" stroke="#5c4b51" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M69 68 Q71 75 69 82" fill="none" stroke="#5c4b51" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Mata Terbuka -->
+        <g class="eye-open">
+          <circle cx="44" cy="66" r="7" fill="#3d2c2e"/>
+          <circle cx="42" cy="63.5" r="2.5" fill="#ffffff"/>
+        </g>
+        <!-- Mata Merem Bahagia (^ ^) saat pelukan -->
+        <path class="eye-happy" d="M36 67 Q44 57 52 67" fill="none" stroke="#3d2c2e" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Pipi Merona -->
+        <ellipse class="blush" cx="46" cy="77" rx="7.5" ry="4.5" fill="#ff4d6d" opacity="0.65"/>
+        <!-- Senyum Lucu -->
+        <path d="M36 81 Q30 87 24 81" fill="none" stroke="#3d2c2e" stroke-width="2.5" stroke-linecap="round"/>
+        <polygon points="33,82 31,86 29,82" fill="#ffffff"/>
+        <!-- Sirip Samping (Tangan Peluk) -->
+        <path class="fin-hug" d="M86 88 L102 112 L66 94 Z" fill="#ff758f" stroke="#5c4b51" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="btn-row">
+            <button type="button" class="btn-action btn-hug" id="hugBtn">Peluk Erat 🤗</button>
+            <button type="button" class="btn-action btn-next" id="nextBtn">Lanjut Baca 💌</button>
+        </div>
+        <p class="hint">Tap hiunya atau tombol Peluk Erat biar mereka pelukan! 🦈💖</p>
+    </div>
+
+    <script>
+        const messages = [
+            "Hai cantikku sayang, baca pelan-pelan ya pesan kecil dari aku ini ✨",
+            "Aku cuma mau bilang, akuu sayang kamuuu dan cintaaa bangett samaa kamuu 💖",
+            "Setiap hari bareng kamu selalu jadi hal paling manis yang pernah aku punya 🥰",
+            "Aku mintaa maaf kalau aku masih sering nyebelinn dan bikin kamu kesel, cantikku 🥺🙏",
+            "Maaf juga kalau kadang aku kurang peka atau bikin mood kamu berantakan 😔💕",
+            "Sumpah gak pernah ada niat sedikit pun buat bikin kamu sedih atau kecewa ❤️",
+            "Makasih banyak ya udah selalu sabar ngadepin tingkah aku yang nyebelin ini 🌸",
+            "Senyum kamu itu rumah paling nyaman buat aku, jadi jangan murung lama-lama ya 😘",
+            "Kalau lagi capek atau kesel sama aku, bilang aja ya sayang, aku siap dengerin 🤗",
+            "Aku bakal terus belajar jadi lebih baik biar selalu bisa bikin kamu bahagia ✨",
+            "Jangan pernah ragu sama rasa sayang aku, karena hatiku cuma buat kamu seorang 💞",
+            "I Love You So Much, Cantikku! Peluk erat dari aku buat kamu hari ini 💖🦈"
+        ];
+
+        let msgIdx = 0;
+        const msgEl = document.getElementById("messageText");
+        const counterEl = document.getElementById("pageCounter");
+        const stageEl = document.getElementById("sharkStage");
+        const hugBtn = document.getElementById("hugBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        // Kontrol Audio
+        const bgMusic = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        let hasInteracted = false;
+        let hugTimeout = null;
+
+        function updateMusicUI(isPlaying) {
+            if (isPlaying) {
+                musicBtn.textContent = "🎶 Jeda Lagu";
+                musicBtn.classList.add("playing");
+            } else {
+                musicBtn.textContent = "🎵 Putar Lagu";
+                musicBtn.classList.remove("playing");
+            }
+        }
+
+        function tryPlayMusic() {
+            bgMusic.play().then(() => {
+                updateMusicUI(true);
+            }).catch(() => {
+                updateMusicUI(false);
+            });
+        }
+
+        musicBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            hasInteracted = true;
+            if (bgMusic.paused) {
+                tryPlayMusic();
+            } else {
+                bgMusic.pause();
+                updateMusicUI(false);
+            }
+        });
+
+        function showMessage(index) {
+            msgEl.classList.add("fade-out");
+            setTimeout(() => {
+                msgEl.textContent = messages[index];
+                counterEl.textContent = `${index + 1} / ${messages.length}`;
+                msgEl.classList.remove("fade-out");
+            }, 220);
+        }
+
+        let autoTimer = setInterval(() => {
+            msgIdx = (msgIdx + 1) % messages.length;
+            showMessage(msgIdx);
+        }, 4500);
+
+        function triggerSharkHug() {
+            if (!hasInteracted) {
+                hasInteracted = true;
+                tryPlayMusic();
+            }
+            stageEl.classList.add("hugging");
+            spawnBurst(window.innerWidth / 2, window.innerHeight * 0.48, 26);
+
+            msgEl.classList.add("fade-out");
+            setTimeout(() => {
+                msgEl.textContent = "Maafin aku ya cantikku yang paling sabar, peluk erat dulu! 🤗💖";
+                msgEl.classList.remove("fade-out");
+            }, 200);
+
+            clearTimeout(hugTimeout);
+            hugTimeout = setTimeout(() => {
+                stageEl.classList.remove("hugging");
+            }, 2400);
+        }
+
+        hugBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            triggerSharkHug();
+        });
+
+        stageEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            triggerSharkHug();
+        });
+
+        nextBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!hasInteracted) {
+                hasInteracted = true;
+                tryPlayMusic();
+            }
+            clearInterval(autoTimer);
+            msgIdx = (msgIdx + 1) % messages.length;
+            showMessage(msgIdx);
+            spawnBurst(window.innerWidth / 2, window.innerHeight * 0.25, 10);
+            autoTimer = setInterval(() => {
+                msgIdx = (msgIdx + 1) % messages.length;
+                showMessage(msgIdx);
+            }, 5000);
+        });
+
+        // Animasi Canvas Gelembung Air, Hati Melayang & Ledakan Tap
+        const canvas = document.getElementById("bgCanvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        const colors = ["#ff4d6d", "#ff758f", "#ff8fa3", "#ffb3c1", "#4fc3f7"];
+
+        for (let i = 0; i < 24; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: 8 + Math.random() * 10,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: -(0.7 + Math.random() * 1.2),
+                color: colors[Math.floor(Math.random() * colors.length)],
+                isBubble: i % 3 === 0,
+                burst: false,
+                alpha: 0.75
+            });
+        }
+
+        function spawnBurst(x, y, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const speed = 2 + Math.random() * 4.5;
+                particles.push({
+                    x,
+                    y,
+                    size: 10 + Math.random() * 10,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    color: colors[Math.floor(Math.random() * (colors.length - 1))],
+                    isBubble: false,
+                    burst: true,
+                    alpha: 1
+                });
+            }
+        }
+
+        document.body.addEventListener("pointerdown", (e) => {
+            if (!hasInteracted) {
+                hasInteracted = true;
+                tryPlayMusic();
+            }
+            spawnBurst(e.clientX, e.clientY, 12);
+        });
+
+        function drawHeart(x, y, size, color, alpha) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.fillStyle = color;
+            ctx.translate(x, y);
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.35, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.35, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawBubble(x, y, size, alpha) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha * 0.7);
+            ctx.strokeStyle = "#4dd0e1";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.burst) {
+                    p.vy += 0.08;
+                    p.alpha -= 0.018;
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                } else {
+                    p.x += Math.sin(p.y * 0.02) * 0.35;
+                    if (p.y < -30) {
+                        p.y = canvas.height + 20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                }
+
+                if (p.isBubble) {
+                    drawBubble(p.x, p.y, p.size, p.alpha);
+                } else {
+                    drawHeart(p.x, p.y, p.size, p.color, p.alpha);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>
